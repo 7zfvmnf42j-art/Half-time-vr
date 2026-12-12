@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-public static class HalftimeCloudBuild
+public static class OneTouchCloudBuild
 {
     public static void BuildAndroid()
     {
@@ -17,12 +17,12 @@ public static class HalftimeCloudBuild
         }
 
         // Generate the starter match scene in the Unity project.
-        SetupHalftimeScene.BuildScene();
+        SetupOneTouchScene.BuildScene();
 
-        PlayerSettings.productName = "HALFTIME VR";
+        PlayerSettings.productName = "ONE TOUCH";
         PlayerSettings.SetApplicationIdentifier(
             BuildTargetGroup.Android,
-            "com.halftimevr.game"
+            "com.onetouchvr.game"
         );
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -33,8 +33,8 @@ public static class HalftimeCloudBuild
 
         var options = new BuildPlayerOptions
         {
-            scenes = new[] { "Assets/Scenes/HalftimeMatch.unity" },
-            locationPathName = Path.Combine(outputDirectory, "HALFTIME-VR.apk"),
+            scenes = new[] { "Assets/Scenes/OneTouchMatch.unity" },
+            locationPathName = Path.Combine(outputDirectory, "ONE-TOUCH.apk"),
             target = BuildTarget.Android,
             options = BuildOptions.None
         };
@@ -43,11 +43,11 @@ public static class HalftimeCloudBuild
         if (report.summary.result != BuildResult.Succeeded)
         {
             throw new BuildFailedException(
-                "HALFTIME VR Android build failed: " + report.summary.result +
+                "ONE TOUCH Android build failed: " + report.summary.result +
                 " (" + report.summary.totalErrors + " errors)"
             );
         }
 
-        Debug.Log("HALFTIME VR Android APK created at: " + options.locationPathName);
+        Debug.Log("ONE TOUCH Android APK created at: " + options.locationPathName);
     }
 }
