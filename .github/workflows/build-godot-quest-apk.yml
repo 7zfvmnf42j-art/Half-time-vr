@@ -1,4 +1,4 @@
-name: Build HALFTIME VR Godot Quest APK
+name: Build ONE TOUCH Godot Quest APK
 
 on:
   push:
@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: halftime-godot-quest-apk
+  group: one-touch-godot-quest-apk
   cancel-in-progress: true
 
 jobs:
@@ -92,15 +92,15 @@ jobs:
         run: |
           set -o pipefail
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
-          godot --headless --verbose --path . --export-debug "Android" build/HALFTIME-VR-Quest.apk 2>&1 | tee ../android-export.log
-          test -s build/HALFTIME-VR-Quest.apk
-          file build/HALFTIME-VR-Quest.apk
+          godot --headless --verbose --path . --export-debug "Android" build/ONE-TOUCH-Quest.apk 2>&1 | tee ../android-export.log
+          test -s build/ONE-TOUCH-Quest.apk
+          file build/ONE-TOUCH-Quest.apk
 
       - name: Upload export diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: HALFTIME-VR-Android-Export-Diagnostics
+          name: ONE-TOUCH-Android-Export-Diagnostics
           path: |
             android-export.log
             GodotProject/android-export.log
@@ -112,7 +112,7 @@ jobs:
       - name: Upload Quest APK build
         uses: actions/upload-artifact@v4
         with:
-          name: HALFTIME-VR-Godot-Quest-APK
-          path: GodotProject/build/HALFTIME-VR-Quest.apk
+          name: ONE-TOUCH-Godot-Quest-APK
+          path: GodotProject/build/ONE-TOUCH-Quest.apk
           if-no-files-found: error
           retention-days: 14
