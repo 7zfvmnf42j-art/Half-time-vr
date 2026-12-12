@@ -1,4 +1,4 @@
-name: Build HALFTIME VR Quest APK
+name: Build ONE TOUCH Quest APK
 on:
   push:
     branches: [main]
@@ -10,7 +10,7 @@ permissions:
   contents: write
   actions: write
 concurrency:
-  group: halftime-quest-apk
+  group: one-touch-quest-apk
   cancel-in-progress: false
 jobs:
   build:
@@ -44,7 +44,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .halftime-signing
-          key: halftime-vr-quest-signing-key-v3
+          key: one-touch-quest-signing-key-v3
       - name: Create or reuse signing key
         shell: bash
         run: |
@@ -57,14 +57,14 @@ jobs:
               -keystore "$GITHUB_WORKSPACE/.halftime-signing/android.keystore" \
               -alias android -keyalg RSA -keysize 2048 -validity 10000 \
               -storepass "$PW" -keypass "$PW" \
-              -dname "CN=HALFTIME VR, O=HALFTIME VR, C=GB"
+              -dname "CN=ONE TOUCH, O=ONE TOUCH, C=GB"
           fi
       - name: Save signing key for future builds
         if: steps.signing_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: .halftime-signing
-          key: halftime-vr-quest-signing-key-v3
+          key: one-touch-quest-signing-key-v3
       - name: Check hosted PWA and icons
         run: |
           set -e
@@ -121,7 +121,7 @@ jobs:
           for artifact_id in 15246170110 15246410536; do
             gh api --silent --method DELETE "repos/7zfvmnf42j-art/Half-time-vr/actions/artifacts/$artifact_id" || true
           done
-          for cache_key in halftime-vr-quest-signing-key-v1 halftime-vr-quest-signing-key-v2; do
+          for cache_key in one-touch-quest-signing-key-v1 one-touch-quest-signing-key-v2; do
             gh api --silent --method DELETE "repos/7zfvmnf42j-art/Half-time-vr/actions/caches?key=$cache_key&ref=refs/heads/main" || true
           done
       - name: Create Meta Quest packaging manifest
@@ -129,11 +129,11 @@ jobs:
         run: |
           cat > twa-manifest.json <<JSON
           {
-            "packageId": "com.halftimevr.game",
+            "packageId": "com.onetouchvr.game",
             "applicationId": "0",
             "host": "7zfvmnf42j-art.github.io",
-            "name": "HALFTIME VR",
-            "launcherName": "HALFTIME VR",
+            "name": "ONE TOUCH",
+            "launcherName": "ONE TOUCH",
             "display": "standalone",
             "orientation": "landscape",
             "themeColor": "#101827",
@@ -195,7 +195,7 @@ jobs:
               "relation": ["delegate_permission/common.handle_all_urls"],
               "target": {
                 "namespace": "android_app",
-                "package_name": "com.halftimevr.game",
+                "package_name": "com.onetouchvr.game",
                 "sha256_cert_fingerprints": ["$SHA"]
               }
             }
@@ -218,7 +218,7 @@ jobs:
       - name: Upload signed Quest APK
         uses: actions/upload-artifact@v4
         with:
-          name: HALFTIME-VR-Quest-APK
+          name: ONE TOUCH-VR-Quest-APK
           path: app-release-signed.apk
           retention-days: 90
 
@@ -229,9 +229,9 @@ jobs:
         run: |
           set -euo pipefail
           TAG="v0.1.0-beta-${GITHUB_RUN_NUMBER}"
-          NOTES="HALFTIME VR Quest beta APK. Built from main by GitHub Actions run ${GITHUB_RUN_NUMBER}. This is a beta build."
+          NOTES="ONE TOUCH Quest beta APK. Built from main by GitHub Actions run ${GITHUB_RUN_NUMBER}. This is a beta build."
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists; leaving the immutable release unchanged."
           else
-            gh release create "$TAG" app-release-signed.apk --title "HALFTIME VR Beta ${GITHUB_RUN_NUMBER}" --notes "$NOTES"
+            gh release create "$TAG" app-release-signed.apk --title "ONE TOUCH Beta ${GITHUB_RUN_NUMBER}" --notes "$NOTES"
           fi
