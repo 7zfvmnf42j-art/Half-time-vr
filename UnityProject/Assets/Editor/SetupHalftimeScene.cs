@@ -5,9 +5,9 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Unity.XR.CoreUtils;
 
-public static class SetupHalftimeScene
+public static class SetupOneTouchScene
 {
-    [MenuItem("HALFTIME VR/Build Starter Match Scene")]
+    [MenuItem("ONE TOUCH/Build Starter Match Scene")]
     public static void BuildScene()
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -35,11 +35,11 @@ public static class SetupHalftimeScene
 
         var match = new GameObject("Match Bootstrap");
         match.AddComponent<MatchBootstrap>();
-        match.AddComponent<HalftimeMainMenu>();
+        match.AddComponent<OneTouchMainMenu>();
 
         Directory.CreateDirectory("Assets/Scenes");
-        EditorSceneManager.SaveScene(scene, "Assets/Scenes/HalftimeMatch.unity");
-        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/Scenes/HalftimeMatch.unity", true) };
-        Debug.Log("HALFTIME VR starter match scene created. Open Assets/Scenes/HalftimeMatch.unity.");
+        EditorSceneManager.SaveScene(scene, "Assets/Scenes/OneTouchMatch.unity");
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene("Assets/Scenes/OneTouchMatch.unity", true) };
+        Debug.Log("ONE TOUCH starter match scene created. Open Assets/Scenes/OneTouchMatch.unity.");
     }
 }
