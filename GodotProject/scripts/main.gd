@@ -27,6 +27,7 @@ var menu_layer: CanvasLayer
 var menu_panel: PanelContainer
 var status_label: Label
 var league_hub: CanvasLayer
+var profile_hub: CanvasLayer
 var goalkeeper: CharacterBody3D
 var practice_label: Label3D
 var practice_shots := 0
@@ -45,6 +46,9 @@ func _ready() -> void:
 	league_hub = preload("res://scripts/league_hub.gd").new()
 	add_child(league_hub)
 	league_hub.close_requested.connect(_close_competitions)
+	profile_hub = preload("res://scripts/player_identity.gd").new()
+	add_child(profile_hub)
+	profile_hub.close_requested.connect(_close_profile)
 	_start_openxr()
 	_start_practice()
 
@@ -264,7 +268,7 @@ func _build_menu() -> void:
 	menu_panel.add_child(layout)
 
 	var title := Label.new()
-	title.text = "HALFTIME VR"
+	title.text = "ONE TOUCH"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 42)
 	title.add_theme_color_override("font_color", Color(0.3, 1.0, 0.62))
@@ -301,6 +305,12 @@ func _build_menu() -> void:
 	competitions_button.pressed.connect(_open_competitions)
 	layout.add_child(competitions_button)
 
+	var profile_button := Button.new()
+	profile_button.text = "PLAYER PROFILE  /  CREATOR CODE"
+	profile_button.custom_minimum_size = Vector2(0, 52)
+	profile_button.pressed.connect(_open_profile)
+	layout.add_child(profile_button)
+
 	var note := Label.new()
 	note.text = "Early prototype  •  Local practice match"
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -314,6 +324,14 @@ func _open_competitions() -> void:
 	league_hub.visible = true
 
 func _close_competitions() -> void:
+	menu_layer.visible = true
+
+func _open_profile() -> void:
+	menu_layer.visible = false
+	profile_hub.open_profile()
+
+func _close_profile() -> void:
+	profile_hub.close_profile()
 	menu_layer.visible = true
 
 func _start_match() -> void:
