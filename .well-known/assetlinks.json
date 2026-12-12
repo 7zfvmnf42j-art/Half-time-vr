@@ -3,8 +3,8 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.halftimevr.game",
-      "sha256_cert_fingerprints": ["68:D7:30:51:CD:22:E7:77:27:31:65:77:0B:4F:50:4D:8D:2E:58:70:4A:3A:BC:53:3D:19:6B:98:6E:2B:AC:56"]
+      "package_name": "com.onetouchvr.game",
+      "sha256_cert_fingerprints": ["3C:49:70:40:7E:47:7A:01:F8:60:E9:2B:1D:59:BD:1B:21:7F:12:2A:22:45:80:A9:9F:95:80:B4:C3:02:14:76"]
     }
   }
 ]
