@@ -1,4 +1,4 @@
-# HALFTIME VR — Godot edition
+# ONE TOUCH — Godot edition
 
 This folder is the new Godot 4 project. The existing Unity project and website files are left in place.
 
