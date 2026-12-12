@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
-public class HalftimeMainMenu : MonoBehaviour
+public class OneTouchMainMenu : MonoBehaviour
 {
     static readonly Color Navy = new Color(0.025f, 0.045f, 0.09f);
     static readonly Color Panel = new Color(0.055f, 0.085f, 0.14f);
@@ -26,7 +26,7 @@ public class HalftimeMainMenu : MonoBehaviour
 
     void Build()
     {
-        var canvasObject = new GameObject("HALFTIME Main Menu Canvas");
+        var canvasObject = new GameObject("ONE TOUCH Main Menu Canvas");
         canvas = canvasObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
         canvas.worldCamera = Camera.main;
@@ -39,7 +39,7 @@ public class HalftimeMainMenu : MonoBehaviour
 
         var root = PanelObject("Main Panel", canvas.transform, Navy, new Vector2(1500,900), Vector2.zero);
         var header = PanelObject("Header", root.transform, Panel, new Vector2(1450,130), new Vector2(0,365));
-        Label(header.transform, "HALFTIME", 58, Lime, new Vector2(-490,12), new Vector2(420,85), TextAnchor.MiddleLeft, FontStyle.Bold);
+        Label(header.transform, "ONE TOUCH", 58, Lime, new Vector2(-490,12), new Vector2(420,85), TextAnchor.MiddleLeft, FontStyle.Bold);
         Label(header.transform, "VR", 38, Color.white, new Vector2(-250,12), new Vector2(90,80), TextAnchor.MiddleLeft, FontStyle.Bold);
         Label(header.transform, "THE BEAUTIFUL GAME. IN YOUR HANDS.", 20, Muted, new Vector2(310,8), new Vector2(520,60), TextAnchor.MiddleRight, FontStyle.Normal);
 
@@ -57,7 +57,7 @@ public class HalftimeMainMenu : MonoBehaviour
         pageBody = Label(contentPanel.transform, "Choose your mode and get ready to play.", 26, Muted, new Vector2(0,35), new Vector2(760,110), TextAnchor.MiddleLeft, FontStyle.Normal);
         MakeButton(contentPanel.transform, "KICK OFF", new Vector2(-205,-105), new Vector2(340,88), StartMatch);
         MakeButton(contentPanel.transform, "PRACTICE", new Vector2(205,-105), new Vector2(340,88), StartPractice);
-        status = Label(contentPanel.transform, "HALFTIME VR  •  PRE-SEASON BUILD", 18, Muted, new Vector2(0,-260), new Vector2(760,45), TextAnchor.MiddleCenter, FontStyle.Normal);
+        status = Label(contentPanel.transform, "ONE TOUCH  •  PRE-SEASON BUILD", 18, Muted, new Vector2(0,-260), new Vector2(760,45), TextAnchor.MiddleCenter, FontStyle.Normal);
 
         BuildLockerBadges();
         var storeUI = contentPanel.AddComponent<LockerStore>();
