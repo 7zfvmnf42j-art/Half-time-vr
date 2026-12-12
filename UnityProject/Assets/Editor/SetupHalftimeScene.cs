@@ -35,7 +35,7 @@ public static class SetupOneTouchScene
 
         var match = new GameObject("Match Bootstrap");
         match.AddComponent<MatchBootstrap>();
-        match.AddComponent<OneTouchMainMenu>();
+        match.AddComponent<HalftimeMainMenu>();
 
         Directory.CreateDirectory("Assets/Scenes");
         EditorSceneManager.SaveScene(scene, "Assets/Scenes/OneTouchMatch.unity");
