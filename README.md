@@ -1,7 +1,7 @@
-# Half-time-vr
+# ONE TOUCH
 New football game
 
-const HALFTIME_BADGES = {
+const ONE_TOUCH_BADGES = {
   creator: [
     { name: "Copper", views: 500, color: "#B87333" },
     { name: "Bronze", views: 1000, color: "#CD7F32" },
@@ -54,7 +54,7 @@ const HALFTIME_BADGES = {
 };
 
 function getCreatorRank(views, platform = "CC") {
-  const rank = [...HALFTIME_BADGES.creator]
+  const rank = [...ONE_TOUCH_BADGES.creator]
     .reverse()
     .find(badge => views >= badge.views);
 
