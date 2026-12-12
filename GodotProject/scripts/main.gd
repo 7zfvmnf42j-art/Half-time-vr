@@ -149,7 +149,11 @@ func _build_vr_rig() -> void:
 	add_child(xr_origin)
 
 	var camera := XRCamera3D.new()
-	camera.position = Vector3(0, 1.65, 0)
+	camera.name = "PlayerCamera"
+	camera.current = true
+	camera.position = Vector3.ZERO
+	camera.near = 0.05
+	camera.far = 500.0
 	xr_origin.add_child(camera)
 
 	left_hand = XRController3D.new()
@@ -435,7 +439,9 @@ func _start_practice() -> void:
 	_reset_ball()
 	_update_scoreboard()
 	_update_practice_display()
-	menu_layer.visible = false
+	# Keep the launch menu visible so the headset always has a clear start screen.
+	menu_layer.visible = true
+	status_label.text = "Ready for kick-off"
 
 func _build_goalkeeper() -> void:
 	goalkeeper = CharacterBody3D.new()
