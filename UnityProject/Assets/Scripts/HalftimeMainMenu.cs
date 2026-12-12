@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
-public class OneTouchMainMenu : MonoBehaviour
+public class HalftimeMainMenu : MonoBehaviour
 {
     static readonly Color Navy = new Color(0.025f, 0.045f, 0.09f);
     static readonly Color Panel = new Color(0.055f, 0.085f, 0.14f);
