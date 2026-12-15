@@ -1,0 +1,25 @@
+name: Deploy One Touch CC Applications
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "server/cc-applications/**"
+      - ".github/workflows/deploy-cc-applications.yml"
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy CC Applications Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          workingDirectory: server/cc-applications
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          secrets: |
+            DISCORD_CC_WEBHOOK_URL
+        env:
+          DISCORD_CC_WEBHOOK_URL: ${{ secrets.DISCORD_CC_WEBHOOK_URL }}
