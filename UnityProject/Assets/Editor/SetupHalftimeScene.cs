@@ -23,6 +23,7 @@ public static class SetupOneTouchScene
         cameraObject.AddComponent<XRHeadTracking>();
         cameraObject.AddComponent<XRMenuPointer>();
         origin.Camera = camera;
+        rig.AddComponent<VRFSControllerLegs>();
         origin.CameraFloorOffsetObject = offset;
         origin.RequestedTrackingOriginMode = XROrigin.TrackingOriginMode.Floor;
         rig.transform.position = new Vector3(0, 0, -5);
