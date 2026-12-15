@@ -19,6 +19,10 @@ public class MatchBootstrap : MonoBehaviour
         BuildPitch();
         BuildGoals();
         gameObject.AddComponent<OneTouchWorldGraphics>();
+        // Attach controller-driven legs at runtime too, so existing scenes receive the upgrade.
+        var xrOrigin = FindObjectOfType<Unity.XR.CoreUtils.XROrigin>();
+        if (xrOrigin != null && xrOrigin.GetComponent<VRFSControllerLegs>() == null)
+            xrOrigin.gameObject.AddComponent<VRFSControllerLegs>();
         BuildBall();
         BuildTeams();
         BuildGoalSensors();
