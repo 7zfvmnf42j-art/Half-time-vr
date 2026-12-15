@@ -2,12 +2,19 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
+/// <summary>
+/// One Touch's world-space Quest menu. Original football broadcast-inspired layout,
+/// with large controls and clear sections designed for headset readability.
+/// </summary>
 public class HalftimeMainMenu : MonoBehaviour
 {
-    static readonly Color Navy = new Color(0.025f, 0.045f, 0.09f);
-    static readonly Color Panel = new Color(0.055f, 0.085f, 0.14f);
+    static readonly Color Navy = new Color(0.018f, 0.035f, 0.065f);
+    static readonly Color Panel = new Color(0.045f, 0.075f, 0.115f);
+    static readonly Color PanelRaised = new Color(0.075f, 0.115f, 0.16f);
     static readonly Color Lime = new Color(0.72f, 0.94f, 0.25f);
-    static readonly Color Muted = new Color(0.62f, 0.69f, 0.78f);
+    static readonly Color Muted = new Color(0.66f, 0.73f, 0.81f);
+    static readonly Color White = new Color(0.96f, 0.98f, 1f);
+
     Canvas canvas;
     Text pageTitle;
     Text pageBody;
@@ -18,71 +25,77 @@ public class HalftimeMainMenu : MonoBehaviour
     GameObject storePanel;
     Text badgePreview;
     string selectedBadge = "CC CREATOR";
+    string currentPage = "PLAY";
 
-    void Start()
-    {
-        Build();
-    }
+    void Start() { Build(); }
 
     void Build()
     {
-        var canvasObject = new GameObject("ONE TOUCH Main Menu Canvas");
+        var canvasObject = new GameObject("ONE TOUCH VR - Main Menu Canvas");
         canvas = canvasObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
         canvas.worldCamera = Camera.main;
-        canvasObject.AddComponent<CanvasScaler>().dynamicPixelsPerUnit = 12;
+        canvasObject.AddComponent<CanvasScaler>().dynamicPixelsPerUnit = 18;
         canvasObject.AddComponent<GraphicRaycaster>();
-        canvasObject.transform.position = new Vector3(0, 1.65f, -1.8f);
+        canvasObject.transform.position = new Vector3(0, 1.62f, -1.85f);
         canvasObject.transform.rotation = Quaternion.identity;
-        canvasObject.transform.localScale = Vector3.one * 0.0022f;
-        canvas.GetComponent<RectTransform>().sizeDelta = new Vector2(1500, 900);
+        canvasObject.transform.localScale = Vector3.one * 0.0024f;
+        canvas.GetComponent<RectTransform>().sizeDelta = new Vector2(1600, 960);
 
-        var root = PanelObject("Main Panel", canvas.transform, Navy, new Vector2(1500,900), Vector2.zero);
-        var header = PanelObject("Header", root.transform, Panel, new Vector2(1450,130), new Vector2(0,365));
-        Label(header.transform, "ONE TOUCH", 58, Lime, new Vector2(-490,12), new Vector2(420,85), TextAnchor.MiddleLeft, FontStyle.Bold);
-        Label(header.transform, "VR", 38, Color.white, new Vector2(-250,12), new Vector2(90,80), TextAnchor.MiddleLeft, FontStyle.Bold);
-        Label(header.transform, "THE BEAUTIFUL GAME. IN YOUR HANDS.", 20, Muted, new Vector2(310,8), new Vector2(520,60), TextAnchor.MiddleRight, FontStyle.Normal);
+        var root = PanelObject("Main Backplate", canvas.transform, Navy, new Vector2(1600,960), Vector2.zero);
+        var header = PanelObject("Top Header", root.transform, Panel, new Vector2(1540,142), new Vector2(0,390));
+        Label(header.transform, "ONE TOUCH", 64, Lime, new Vector2(-500,15), new Vector2(450,90), TextAnchor.MiddleLeft, FontStyle.Bold);
+        Label(header.transform, "VR", 42, White, new Vector2(-245,15), new Vector2(100,80), TextAnchor.MiddleLeft, FontStyle.Bold);
+        Label(header.transform, "YOUR CLUB. YOUR TOUCH. YOUR GAME.", 23, Muted, new Vector2(330,10), new Vector2(650,65), TextAnchor.MiddleRight, FontStyle.Bold);
+        PanelObject("Header Accent", header.transform, Lime, new Vector2(8,92), new Vector2(-745,-12));
 
-        var nav = PanelObject("Navigation", root.transform, Panel, new Vector2(300,680), new Vector2(-565,-45));
-        string[] names = {"PLAY", "TRAINING", "CAREER", "CLUBS", "STORE", "MULTIPLAYER", "LOCKER ROOM", "SETTINGS"};
+        var nav = PanelObject("Main Navigation", root.transform, Panel, new Vector2(330,710), new Vector2(-585,-48));
+        Label(nav.transform, "MAIN MENU", 20, Muted, new Vector2(0,315), new Vector2(270,42), TextAnchor.MiddleLeft, FontStyle.Bold);
+        string[] names = {"PLAY", "TRAINING", "CAREER", "CLUBS", "ONLINE", "LOCKER ROOM", "STORE", "CC BADGE", "SETTINGS"};
         for (int i=0;i<names.Length;i++)
         {
             string key = names[i];
-            MakeButton(nav.transform, key, new Vector2(0, 270-i*85), new Vector2(260,72), () => ShowPage(key));
+            MakeButton(nav.transform, key, new Vector2(0, 260-i*70), new Vector2(285,60), () => ShowPage(key));
         }
 
-        contentPanel = PanelObject("Content", root.transform, Panel, new Vector2(850,680), new Vector2(145,-45));
-        Label(contentPanel.transform, "WELCOME TO THE PITCH", 38, Lime, new Vector2(0,245), new Vector2(760,70), TextAnchor.MiddleLeft, FontStyle.Bold);
-        pageTitle = Label(contentPanel.transform, "MATCH DAY", 54, Color.white, new Vector2(0,125), new Vector2(760,100), TextAnchor.MiddleLeft, FontStyle.Bold);
-        pageBody = Label(contentPanel.transform, "Choose your mode and get ready to play.", 26, Muted, new Vector2(0,35), new Vector2(760,110), TextAnchor.MiddleLeft, FontStyle.Normal);
-        MakeButton(contentPanel.transform, "KICK OFF", new Vector2(-205,-105), new Vector2(340,88), StartMatch);
-        MakeButton(contentPanel.transform, "PRACTICE", new Vector2(205,-105), new Vector2(340,88), StartPractice);
-        status = Label(contentPanel.transform, "ONE TOUCH  •  PRE-SEASON BUILD", 18, Muted, new Vector2(0,-260), new Vector2(760,45), TextAnchor.MiddleCenter, FontStyle.Normal);
+        contentPanel = PanelObject("Main Content", root.transform, Panel, new Vector2(1120,710), new Vector2(185,-48));
+        Label(contentPanel.transform, "MATCH CENTRE  /  ONE TOUCH VR", 21, Lime, new Vector2(-5,300), new Vector2(980,48), TextAnchor.MiddleLeft, FontStyle.Bold);
+        pageTitle = Label(contentPanel.transform, "MATCH DAY", 66, White, new Vector2(-5,195), new Vector2(980,100), TextAnchor.MiddleLeft, FontStyle.Bold);
+        pageBody = Label(contentPanel.transform, "Choose your mode and get ready to play.", 29, Muted, new Vector2(-5,95), new Vector2(970,105), TextAnchor.MiddleLeft, FontStyle.Normal);
+
+        var feature = PanelObject("Featured Match Card", contentPanel.transform, PanelRaised, new Vector2(980,205), new Vector2(0,-90));
+        Label(feature.transform, "STEP ONTO THE PITCH", 30, White, new Vector2(0,45), new Vector2(900,60), TextAnchor.MiddleCenter, FontStyle.Bold);
+        Label(feature.transform, "Quick match or sharpen your skills in training.", 22, Muted, new Vector2(0,-12), new Vector2(900,42), TextAnchor.MiddleCenter, FontStyle.Normal);
+        MakeButton(feature.transform, "KICK OFF", new Vector2(-225,-72), new Vector2(390,66), StartMatch);
+        MakeButton(feature.transform, "TRAINING", new Vector2(225,-72), new Vector2(390,66), StartPractice);
+
+        status = Label(contentPanel.transform, "QUEST EDITION  •  PRE-RELEASE BUILD", 20, Muted, new Vector2(0,-310), new Vector2(980,42), TextAnchor.MiddleCenter, FontStyle.Normal);
 
         BuildLockerBadges();
         var storeUI = contentPanel.AddComponent<LockerStore>();
         storePanel = storeUI.Build(contentPanel.transform, SetStatus);
+        storePanel.SetActive(false);
         var multiplayerUI = contentPanel.AddComponent<MultiplayerMenu>();
         multiplayerPanel = multiplayerUI.Build(contentPanel.transform, SetStatus);
         multiplayerPanel.SetActive(false);
 
-        var footer = PanelObject("Footer", root.transform, Navy, new Vector2(1450,48), new Vector2(0,-420));
-        Label(footer.transform, "HOME   /   MATCH CENTRE", 17, Muted, new Vector2(-520,0), new Vector2(500,40), TextAnchor.MiddleLeft, FontStyle.Normal);
-        Label(footer.transform, "QUEST EDITION", 17, Lime, new Vector2(520,0), new Vector2(400,40), TextAnchor.MiddleRight, FontStyle.Bold);
+        var footer = PanelObject("Footer", root.transform, Navy, new Vector2(1540,46), new Vector2(0,-455));
+        Label(footer.transform, "ONE TOUCH VR  /  MATCH CENTRE", 17, Muted, new Vector2(-520,0), new Vector2(650,38), TextAnchor.MiddleLeft, FontStyle.Normal);
+        Label(footer.transform, "META QUEST EDITION", 17, Lime, new Vector2(520,0), new Vector2(450,38), TextAnchor.MiddleRight, FontStyle.Bold);
+
         if (FindObjectOfType<EventSystem>() == null) new GameObject("EventSystem", typeof(EventSystem));
+        ShowPage("PLAY");
     }
 
     void StartMatch()
     {
-        if (MatchRules.Instance != null)
-            MatchRules.Instance.BeginMatch();
+        if (MatchRules.Instance != null) MatchRules.Instance.BeginMatch();
         EnterPitch("Match started. Trigger to shoot, A/X to pass, B/Y to lob near the ball.");
     }
 
     void StartPractice()
     {
-        if (MatchRules.Instance != null)
-            MatchRules.Instance.BeginPractice();
+        if (MatchRules.Instance != null) MatchRules.Instance.BeginPractice();
         EnterPitch("Practice started. Work on your shots and passing.");
     }
 
@@ -94,20 +107,29 @@ public class HalftimeMainMenu : MonoBehaviour
 
     void ShowPage(string page)
     {
+        currentPage = page;
         pageTitle.text = page == "PLAY" ? "MATCH DAY" : page;
         if (lockerBadgePanel != null) lockerBadgePanel.SetActive(page == "LOCKER ROOM");
-        if (multiplayerPanel != null) multiplayerPanel.SetActive(page == "MULTIPLAYER");
+        if (multiplayerPanel != null) multiplayerPanel.SetActive(page == "ONLINE");
         if (storePanel != null) storePanel.SetActive(page == "STORE");
+
         switch (page)
         {
-            case "PLAY": pageBody.text = "Choose a match and take to the pitch. Full match setup is coming online."; break;
-            case "TRAINING": pageBody.text = "Work on your touch, passing and shooting before match day."; break;
+            case "PLAY": pageBody.text = "Choose a match and take to the pitch."; break;
+            case "TRAINING": pageBody.text = "Build your touch, passing and shooting in the training ground."; break;
             case "CAREER": pageBody.text = "Build your player, develop your club and chase silverware."; break;
             case "CLUBS": pageBody.text = "Create your club identity and prepare your squad."; break;
-            case "LOCKER ROOM": pageBody.text = "Make your player yours with boots, kits and accessories."; break;
-            case "STORE": pageBody.text = "Try kits, boots and accessories on your player before buying. Take a selfie in your new look."; break;
-            case "MULTIPLAYER": pageBody.text = "Connect with friends. Online rooms and full match syncing are being built."; break;
+            case "LOCKER ROOM": pageBody.text = "Customise your player, colours, boots and badges."; break;
+            case "STORE": pageBody.text = "Preview your look before choosing your kit and accessories."; break;
+            case "ONLINE": pageBody.text = "Find an open room, create a lobby or join with a room code."; break;
+            case "CC BADGE": pageBody.text = "Official creator badges are for approved One Touch creators. Open the creator portal to apply; badge downloads will be enabled when approval verification is connected."; break;
             default: pageBody.text = "Adjust your game preferences and comfort settings."; break;
+        }
+
+        if (page == "CC BADGE")
+        {
+            MakeButton(contentPanel.transform, "OPEN CC CREATOR PORTAL", new Vector2(0,-190), new Vector2(620,76),
+                () => Application.OpenURL("https://7zfvmnf42j-art.github.io/Half-time-vr/cc-apply/"));
         }
         SetStatus(page + " selected");
     }
@@ -115,30 +137,22 @@ public class HalftimeMainMenu : MonoBehaviour
     void BuildLockerBadges()
     {
         lockerBadgePanel = PanelObject("Locker Badge Collection", contentPanel.transform, Navy,
-            new Vector2(810, 450), new Vector2(0, -95));
-        badgePreview = Label(lockerBadgePanel.transform, "", 30, Lime,
-            new Vector2(0, 145), new Vector2(720, 65), TextAnchor.MiddleCenter, FontStyle.Bold);
-
-        string[] badges = {
-            "CC CREATOR", "PRO", "CAPTAIN",
-            "LEGEND", "DEV TESTER"
-        };
-
-        for (int i = 0; i < badges.Length; i++)
+            new Vector2(1030,470), new Vector2(0,-100));
+        badgePreview = Label(lockerBadgePanel.transform, "", 34, Lime,
+            new Vector2(0,160), new Vector2(900,70), TextAnchor.MiddleCenter, FontStyle.Bold);
+        string[] badges = {"CC CREATOR", "PRO", "CAPTAIN", "LEGEND", "DEV TESTER"};
+        for (int i=0;i<badges.Length;i++)
         {
             string badge = badges[i];
             int column = i % 3;
             int row = i / 3;
-            Vector2 position = new Vector2(-235 + column * 235, 45 - row * 105);
-            MakeButton(lockerBadgePanel.transform, badge,
-                position, new Vector2(210, 76), () => SelectBadge(badge));
+            Vector2 position = new Vector2(-310 + column*310, 55-row*112);
+            MakeButton(lockerBadgePanel.transform, badge, position, new Vector2(275,78), () => SelectBadge(badge));
         }
-
         var ownerCard = PanelObject("Reserved Owner Badge", lockerBadgePanel.transform,
-            new Color(0.12f, 0.17f, 0.24f), new Vector2(690, 62), new Vector2(0, -175));
+            PanelRaised, new Vector2(850,62), new Vector2(0,-190));
         Label(ownerCard.transform, "★  OWNER BADGE  ★   RESERVED FOR THE GAME OWNER",
-            21, Lime, Vector2.zero, new Vector2(660, 52), TextAnchor.MiddleCenter, FontStyle.Bold);
-
+            21, Lime, Vector2.zero, new Vector2(820,52), TextAnchor.MiddleCenter, FontStyle.Bold);
         SelectBadge(selectedBadge);
         lockerBadgePanel.SetActive(false);
     }
@@ -146,9 +160,8 @@ public class HalftimeMainMenu : MonoBehaviour
     void SelectBadge(string badge)
     {
         selectedBadge = badge;
-        if (badgePreview != null)
-            badgePreview.text = "★  " + badge + " BADGE  ★";
-        SetStatus(badge + " badge selected (cosmetic preview)");
+        if (badgePreview != null) badgePreview.text = "★  " + badge + " BADGE  ★";
+        SetStatus(badge + " badge preview selected");
     }
 
     void SetStatus(string message)
@@ -167,7 +180,8 @@ public class HalftimeMainMenu : MonoBehaviour
         return go;
     }
 
-    Text Label(Transform parent, string value, int size, Color colour, Vector2 position, Vector2 dimensions, TextAnchor alignment, FontStyle style)
+    Text Label(Transform parent, string value, int size, Color colour, Vector2 position,
+        Vector2 dimensions, TextAnchor alignment, FontStyle style)
     {
         var go = new GameObject("Text - " + value, typeof(RectTransform), typeof(Text));
         go.transform.SetParent(parent, false);
@@ -186,17 +200,19 @@ public class HalftimeMainMenu : MonoBehaviour
         return text;
     }
 
-    void MakeButton(Transform parent, string value, Vector2 position, Vector2 dimensions, UnityEngine.Events.UnityAction action)
+    void MakeButton(Transform parent, string value, Vector2 position, Vector2 dimensions,
+        UnityEngine.Events.UnityAction action)
     {
-        var go = PanelObject("Button - " + value, parent, new Color(0.10f,0.15f,0.22f), dimensions, position);
+        var go = PanelObject("Button - " + value, parent, PanelRaised, dimensions, position);
         var button = go.AddComponent<Button>();
         var colours = button.colors;
-        colours.normalColor = new Color(0.10f,0.15f,0.22f);
-        colours.highlightedColor = new Color(0.20f,0.28f,0.34f);
+        colours.normalColor = PanelRaised;
+        colours.highlightedColor = new Color(0.17f,0.24f,0.29f);
         colours.pressedColor = Lime;
-        colours.selectedColor = new Color(0.20f,0.28f,0.34f);
+        colours.selectedColor = new Color(0.17f,0.24f,0.29f);
         button.colors = colours;
         button.onClick.AddListener(action);
-        Label(go.transform, value, 25, Color.white, Vector2.zero, dimensions - new Vector2(24,12), TextAnchor.MiddleCenter, FontStyle.Bold);
+        Label(go.transform, value, 25, White, Vector2.zero,
+            dimensions - new Vector2(24,12), TextAnchor.MiddleCenter, FontStyle.Bold);
     }
 }
