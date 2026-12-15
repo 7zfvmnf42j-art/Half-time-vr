@@ -18,7 +18,6 @@ public class MatchBootstrap : MonoBehaviour
         CreateMaterials();
         BuildPitch();
         BuildGoals();
-        BuildStadiumDetails();
         gameObject.AddComponent<OneTouchWorldGraphics>();
         BuildBall();
         BuildTeams();
@@ -228,7 +227,6 @@ public class MatchBootstrap : MonoBehaviour
         AddPlayerDetails(go, new Color(0.92f, 0.72f, 0.08f));
         var keeper = go.AddComponent<FootballerController>();
         keeper.isGoalkeeper = true;
-        AddPlayerDetails(go, new Color(0.92f, 0.72f, 0.08f));
         keeper.goalEnd = end;
     }
 
@@ -243,6 +241,11 @@ public class MatchBootstrap : MonoBehaviour
         AddPart(root, "Right Arm", PrimitiveType.Capsule, new Vector3(0.48f, 0.15f, 0), new Vector3(0.19f, 0.52f, 0.19f), kit);
         AddPart(root, "Left Sock", PrimitiveType.Capsule, new Vector3(-0.20f, -0.82f, 0), new Vector3(0.19f, 0.58f, 0.19f), Color.white);
         AddPart(root, "Right Sock", PrimitiveType.Capsule, new Vector3(0.20f, -0.82f, 0), new Vector3(0.19f, 0.58f, 0.19f), Color.white);
+        AddPart(root, "Left Football Boot", PrimitiveType.Cube, new Vector3(-0.20f, -1.08f, 0.10f), new Vector3(0.25f, 0.14f, 0.42f), new Color(0.025f, 0.035f, 0.05f));
+        AddPart(root, "Right Football Boot", PrimitiveType.Cube, new Vector3(0.20f, -1.08f, 0.10f), new Vector3(0.25f, 0.14f, 0.42f), new Color(0.025f, 0.035f, 0.05f));
+        AddPart(root, "Kit Collar", PrimitiveType.Cylinder, new Vector3(0, 0.55f, 0), new Vector3(0.22f, 0.035f, 0.22f), new Color(0.92f, 0.92f, 0.86f));
+        AddPart(root, "Hair", PrimitiveType.Sphere, new Vector3(0, 0.94f, -0.015f), new Vector3(0.34f, 0.15f, 0.34f), new Color(0.075f, 0.045f, 0.025f));
+        AddPart(root, "Kit Front Stripe", PrimitiveType.Cube, new Vector3(0, 0.08f, 0.475f), new Vector3(0.11f, 0.62f, 0.035f), Color.white);
     }
 
     void AddPart(Transform parent, string label, PrimitiveType type, Vector3 localPosition, Vector3 scale, Color colour)
