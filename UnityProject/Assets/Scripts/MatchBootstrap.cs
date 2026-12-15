@@ -19,6 +19,7 @@ public class MatchBootstrap : MonoBehaviour
         BuildPitch();
         BuildGoals();
         BuildStadiumDetails();
+        gameObject.AddComponent<OneTouchWorldGraphics>();
         BuildBall();
         BuildTeams();
         BuildGoalSensors();
