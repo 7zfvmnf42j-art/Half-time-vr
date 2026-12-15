@@ -217,7 +217,27 @@ public class MatchBootstrap : MonoBehaviour
                 else playerRenderer.material.color = new Color(0.45f, 0.04f, 0.12f);
             }
         }
-        AddPlayerDetails(go, team == "Home" ? new Color(0.42f, 0.035f, 0.10f) : new Color(0.04f, 0.20f, 0.72f));
+        Color shirtKit = team == "Home" ? new Color(0.42f, 0.035f, 0.10f) : new Color(0.04f, 0.20f, 0.72f);
+        Color shortsKit = new Color(0.055f, 0.065f, 0.085f);
+        Color socksKit = Color.white;
+        if (team == "Home")
+        {
+            Color parsed;
+            if (ColorUtility.TryParseHtmlString(PlayerPrefs.GetString("ONETOUCH_CUSTOM_KIT_SHIRT", ""), out parsed))
+                shirtKit = parsed;
+            if (ColorUtility.TryParseHtmlString(PlayerPrefs.GetString("ONETOUCH_CUSTOM_KIT_SHORTS", ""), out parsed))
+                shortsKit = parsed;
+            if (ColorUtility.TryParseHtmlString(PlayerPrefs.GetString("ONETOUCH_CUSTOM_KIT_SOCKS", ""), out parsed))
+                socksKit = parsed;
+        }
+        AddPlayerDetails(go, shirtKit);
+        foreach (Transform part in go.transform)
+        {
+            Renderer partRenderer = part.GetComponent<Renderer>();
+            if (partRenderer == null) continue;
+            if (part.name == "Shorts") partRenderer.material.color = shortsKit;
+            else if (part.name == "Left Sock" || part.name == "Right Sock") partRenderer.material.color = socksKit;
+        }
         go.AddComponent<FootballerController>();
     }
 
