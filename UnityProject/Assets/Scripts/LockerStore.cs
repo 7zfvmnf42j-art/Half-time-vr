@@ -3,6 +3,7 @@ using System.Collections;
 using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Networking;
 
 public class LockerStore : MonoBehaviour
 {
@@ -24,6 +25,9 @@ public class LockerStore : MonoBehaviour
     Color shortsColour = new Color(0.08f, 0.19f, 0.34f);
     Color bootsColour = Color.white;
     bool capVisible;
+    InputField kitCodeInput;
+    const string KitApiBase = "PASTE_KIT_WORKER_URL_HERE";
+    [Serializable] class KitCodeResponse { public string code; public string creator; public string team; public string shirt; public string shorts; public string socks; public string pattern; public string name; public string number; public string error; }
 
     public GameObject Build(Transform parent, Action<string> onStatus)
     {
@@ -64,6 +68,10 @@ public class LockerStore : MonoBehaviour
         itemDescription = Label(root.transform, "Preview equipped on your player", 15, Muted, new Vector2(220, -252), new Vector2(430, 28), TextAnchor.MiddleCenter, FontStyle.Normal);
         MakeButton(root.transform, "EQUIP ITEM", new Vector2(90, -300), new Vector2(250, 54), EquipSelectedItem);
         MakeButton(root.transform, "SELFIE  /  SAVE", new Vector2(355, -300), new Vector2(190, 54), TakeSelfie);
+        Label(catalogue.transform, "ENTER APPROVED KIT CODE", 14, Lime, new Vector2(0, -142), new Vector2(400, 25), TextAnchor.MiddleCenter, FontStyle.Bold);
+        kitCodeInput = MakeInputField(catalogue.transform, "OTK-XXXXXXXX", new Vector2(-72, -174), new Vector2(250, 38));
+        MakeButton(catalogue.transform, "REDEEM", new Vector2(135, -174), new Vector2(115, 42), RedeemKitCode);
+
         Preview(selectedItem);
         root.SetActive(false);
         return root;
@@ -105,6 +113,61 @@ public class LockerStore : MonoBehaviour
             if (status != null) status(selectedItem + " saved. It is not shown on the 3D match players yet.");
         }
         PlayerPrefs.Save();
+    }
+
+    InputField MakeInputField(Transform parent, string placeholder, Vector2 pos, Vector2 size)
+    {
+        var go = Panel("Kit Code Input", parent, new Color(0.035f,0.065f,0.10f), size, pos);
+        var input = go.AddComponent<InputField>();
+        var text = Label(go.transform, "", 16, Color.white, Vector2.zero, size - new Vector2(14,8), TextAnchor.MiddleLeft, FontStyle.Normal);
+        var hint = Label(go.transform, placeholder, 14, Muted, Vector2.zero, size - new Vector2(14,8), TextAnchor.MiddleLeft, FontStyle.Italic);
+        input.textComponent = text;
+        input.placeholder = hint;
+        input.characterLimit = 16;
+        return input;
+    }
+
+    void RedeemKitCode()
+    {
+        string code = kitCodeInput != null ? kitCodeInput.text.Trim().ToUpperInvariant() : "";
+        if (string.IsNullOrEmpty(code)) { if (status != null) status("Enter an approved kit code first."); return; }
+        if (KitApiBase == "PASTE_KIT_WORKER_URL_HERE") { if (status != null) status("Kit code service is not connected yet."); return; }
+        StartCoroutine(FetchApprovedKit(code));
+    }
+
+    IEnumerator FetchApprovedKit(string code)
+    {
+        if (status != null) status("Checking kit code...");
+        using (var request = UnityWebRequest.Get(KitApiBase.TrimEnd('/') + "/api/codes/" + UnityWebRequest.EscapeURL(code)))
+        {
+            request.timeout = 12;
+            yield return request.SendWebRequest();
+            if (request.result != UnityWebRequest.Result.Success)
+            {
+                if (status != null) status("Kit code not found or not approved yet.");
+                yield break;
+            }
+            KitCodeResponse kit;
+            try { kit = JsonUtility.FromJson<KitCodeResponse>(request.downloadHandler.text); }
+            catch { if (status != null) status("Could not read that kit code."); yield break; }
+            Color shirtValue, shortsValue, socksValue;
+            if (kit == null || !ColorUtility.TryParseHtmlString(kit.shirt, out shirtValue) ||
+                !ColorUtility.TryParseHtmlString(kit.shorts, out shortsValue) ||
+                !ColorUtility.TryParseHtmlString(kit.socks, out socksValue))
+            { if (status != null) status("That kit has invalid colour data."); yield break; }
+            PlayerPrefs.SetString("ONETOUCH_CUSTOM_KIT_CODE", kit.code);
+            PlayerPrefs.SetString("ONETOUCH_CUSTOM_KIT_SHIRT", "#" + ColorUtility.ToHtmlStringRGB(shirtValue));
+            PlayerPrefs.SetString("ONETOUCH_CUSTOM_KIT_SHORTS", "#" + ColorUtility.ToHtmlStringRGB(shortsValue));
+            PlayerPrefs.SetString("ONETOUCH_CUSTOM_KIT_SOCKS", "#" + ColorUtility.ToHtmlStringRGB(socksValue));
+            PlayerPrefs.SetString("ONETOUCH_CUSTOM_KIT_PATTERN", kit.pattern ?? "plain");
+            PlayerPrefs.Save();
+            shirtColour = shirtValue; shortsColour = shortsValue;
+            if (shirt != null) shirt.color = shirtColour;
+            if (shorts != null) shorts.color = shortsColour;
+            if (itemName != null) itemName.text = kit.team + " • " + kit.code;
+            if (itemDescription != null) itemDescription.text = "Approved community kit saved to your locker.";
+            if (status != null) status("Kit " + kit.code + " redeemed! It will be used by your player in the next match.");
+        }
     }
 
     void TakeSelfie()
