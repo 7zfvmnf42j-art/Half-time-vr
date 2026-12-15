@@ -23,6 +23,7 @@ public class HalftimeMainMenu : MonoBehaviour
     GameObject lockerBadgePanel;
     GameObject multiplayerPanel;
     GameObject storePanel;
+    GameObject ccPortalButton;
     Text badgePreview;
     string selectedBadge = "CC CREATOR";
     string currentPage = "PLAY";
@@ -70,6 +71,9 @@ public class HalftimeMainMenu : MonoBehaviour
         MakeButton(feature.transform, "TRAINING", new Vector2(225,-72), new Vector2(390,66), StartPractice);
 
         status = Label(contentPanel.transform, "QUEST EDITION  •  PRE-RELEASE BUILD", 20, Muted, new Vector2(0,-310), new Vector2(980,42), TextAnchor.MiddleCenter, FontStyle.Normal);
+        ccPortalButton = MakeButton(contentPanel.transform, "OPEN CC CREATOR PORTAL", new Vector2(0,-190), new Vector2(620,76),
+            () => Application.OpenURL("https://7zfvmnf42j-art.github.io/Half-time-vr/cc-apply/"));
+        ccPortalButton.SetActive(false);
 
         BuildLockerBadges();
         var storeUI = contentPanel.AddComponent<LockerStore>();
@@ -112,6 +116,7 @@ public class HalftimeMainMenu : MonoBehaviour
         if (lockerBadgePanel != null) lockerBadgePanel.SetActive(page == "LOCKER ROOM");
         if (multiplayerPanel != null) multiplayerPanel.SetActive(page == "ONLINE");
         if (storePanel != null) storePanel.SetActive(page == "STORE");
+        if (ccPortalButton != null) ccPortalButton.SetActive(page == "CC BADGE");
 
         switch (page)
         {
@@ -126,11 +131,6 @@ public class HalftimeMainMenu : MonoBehaviour
             default: pageBody.text = "Adjust your game preferences and comfort settings."; break;
         }
 
-        if (page == "CC BADGE")
-        {
-            MakeButton(contentPanel.transform, "OPEN CC CREATOR PORTAL", new Vector2(0,-190), new Vector2(620,76),
-                () => Application.OpenURL("https://7zfvmnf42j-art.github.io/Half-time-vr/cc-apply/"));
-        }
         SetStatus(page + " selected");
     }
 
@@ -200,7 +200,7 @@ public class HalftimeMainMenu : MonoBehaviour
         return text;
     }
 
-    void MakeButton(Transform parent, string value, Vector2 position, Vector2 dimensions,
+    GameObject MakeButton(Transform parent, string value, Vector2 position, Vector2 dimensions,
         UnityEngine.Events.UnityAction action)
     {
         var go = PanelObject("Button - " + value, parent, PanelRaised, dimensions, position);
@@ -214,5 +214,6 @@ public class HalftimeMainMenu : MonoBehaviour
         button.onClick.AddListener(action);
         Label(go.transform, value, 25, White, Vector2.zero,
             dimensions - new Vector2(24,12), TextAnchor.MiddleCenter, FontStyle.Bold);
+        return go;
     }
 }
