@@ -1,0 +1,27 @@
+name: Deploy One Touch Kit Creator
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "server/kit-creator/**"
+      - ".github/workflows/deploy-kit-creator.yml"
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy Kit Creator Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          workingDirectory: server/kit-creator
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          secrets: |
+            DISCORD_KIT_WEBHOOK_URL
+            KIT_ADMIN_TOKEN
+        env:
+          DISCORD_KIT_WEBHOOK_URL: ${{ secrets.DISCORD_KIT_WEBHOOK_URL }}
+          KIT_ADMIN_TOKEN: ${{ secrets.KIT_ADMIN_TOKEN }}
