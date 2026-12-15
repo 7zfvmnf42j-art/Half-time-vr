@@ -1,0 +1,11 @@
+name = "one-touch-kit-creator"
+main = "src/worker.js"
+compatibility_date = "2026-12-15"
+
+[[durable_objects.bindings]]
+name = "KIT_STORE"
+class_name = "KitStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["KitStore"]
