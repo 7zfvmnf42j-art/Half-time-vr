@@ -108,8 +108,7 @@ public class FootballerController : MonoBehaviour
         if (look.sqrMagnitude > .08f)
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(look), turnSpeed * dt);
 
-        // Simple running animation on the prototype legs.
-        AnimateLegs();
+        // Player legs are controller-driven by VRFSControllerLegs; no automatic gait animation.
     }
 
     FootballerController NearestTeammateToBall()
@@ -152,16 +151,6 @@ public class FootballerController : MonoBehaviour
         ballBody.AddForce(playDirection * power, ForceMode.VelocityChange);
         ballBody.AddTorque(Vector3.up * Random.Range(-1.2f, 1.2f), ForceMode.VelocityChange);
         nextKickTime = Time.time + Random.Range(1.0f, 1.8f);
-    }
-
-    void AnimateLegs()
-    {
-        if (velocity.sqrMagnitude < .08f) return;
-        // Body remains a stable prototype mesh; movement speed drives a subtle bounce.
-        float bob = Mathf.Abs(Mathf.Sin(Time.time * 10f)) * .035f;
-        var p = transform.position;
-        p.y = 1f + bob;
-        transform.position = p;
     }
 
     static Vector3 Flat(Vector3 p) { p.y = 0f; return p; }
