@@ -24,6 +24,11 @@ export class KitStore extends DurableObject {
    const kit=await this.ctx.storage.get("kit:"+p[2].toUpperCase());if(!kit||kit.status!=="approved")return json({error:"Approved kit code not found."},404);
    return json({code:kit.code,creator:kit.creator,team:kit.team,shirt:kit.shirt,shorts:kit.shorts,socks:kit.socks,pattern:kit.pattern,name:kit.name,number:kit.number});
   }
+  if(request.method==="GET"&&p.length===3&&p[0]==="api"&&p[1]==="codes"){
+   const code=p[2].toUpperCase(),ids=await this.ctx.storage.get("kit_index")||[];
+   for(const id of ids){const kit=await this.ctx.storage.get("kit:"+id);if(kit&&kit.status==="approved"&&kit.code===code)return json({code:kit.code,creator:kit.creator,team:kit.team,shirt:kit.shirt,shorts:kit.shorts,socks:kit.socks,pattern:kit.pattern,name:kit.name,number:kit.number})}
+   return json({error:"Approved kit code not found."},404);
+  }
   if(request.method==="GET"&&u.pathname==="/api/admin/kits"){
    if(!this.auth(request))return json({error:"Review key is not valid."},401);
    const ids=await this.ctx.storage.get("kit_index")||[],kits=[];for(const id of ids){const k=await this.ctx.storage.get("kit:"+id);if(k)kits.push(k)}return json({kits});
